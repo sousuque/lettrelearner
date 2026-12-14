@@ -60,11 +60,16 @@ window.LL = {
 };
 
 /* ---------- theme ---------- */
-const savedTheme=store.get('theme',null); if(savedTheme)document.documentElement.dataset.theme=savedTheme;
+const THEME_NAMES={auto:'自動',light:'ライト',dark:'ダーク'};
+function themeLabel(){$('#themeBtn').textContent='テーマ：'+THEME_NAMES[document.documentElement.dataset.theme||'auto']}
+const savedTheme=store.get('theme',null); if(savedTheme==='light'||savedTheme==='dark')document.documentElement.dataset.theme=savedTheme; themeLabel();
 $('#themeBtn').onclick=()=>{
-  const cur=document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-  const nx=cur==='dark'?'light':'dark'; document.documentElement.dataset.theme=nx; store.set('theme',nx); route();
+  const nx={auto:'light',light:'dark',dark:'auto'}[document.documentElement.dataset.theme||'auto'];
+  if(nx==='auto'){delete document.documentElement.dataset.theme; store.set('theme',null)}
+  else{document.documentElement.dataset.theme=nx; store.set('theme',nx)}
+  themeLabel(); route();
 };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!document.documentElement.dataset.theme)route()});
 $('#rate').value=store.get('rate',0.8); $('#rate').oninput=e=>store.set('rate',e.target.value);
 
 /* ---------- nav ---------- */
